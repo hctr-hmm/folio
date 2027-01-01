@@ -2,291 +2,360 @@ import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/accent.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/theme/colors/utils.dart';
+import 'package:folio/theme/expressive.dart';
 import 'package:folio/theme/observer.dart';
 import 'package:flutter/material.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:provider/provider.dart';
 
 class AppTheme {
-  // Dev note: All of these could be constant variables, but this is better for
-  //           development (you don't have to hot-restart)
-
   static const String _defaultFontFamily = "Montserrat";
 
-  // Material You Expressive shape constants
-  static const double _expressiveRadius = 28.0;
-  static const double _cardRadius = 24.0;
-  static const double _buttonRadius = 50.0; // pill shape
-  static const double _inputRadius = 16.0;
-
   static Color? _paletteAccentLight(CorePalette? palette) =>
-      palette != null ? Color(palette.primary.get(70)) : null;
-  static Color? _paletteHighlightLight(CorePalette? palette) =>
-      palette != null ? Color(palette.neutral.get(100)) : null;
-  static Color? _paletteBackgroundLight(CorePalette? palette) =>
-      palette != null ? Color(palette.neutral.get(95)) : null;
-
+      palette != null ? Color(palette.primary.get(40)) : null;
   static Color? _paletteAccentDark(CorePalette? palette) =>
       palette != null ? Color(palette.primary.get(80)) : null;
-  static Color? _paletteBackgroundDark(CorePalette? palette) =>
-      palette != null ? Color(palette.neutralVariant.get(10)) : null;
-  static Color? _paletteHighlightDark(CorePalette? palette) =>
-      palette != null ? Color(palette.neutralVariant.get(20)) : null;
 
-  // Bundled fonts applied to the Material 3 text theme (was google_fonts).
+  // Beépített betűtípusok az M3 szövegstílushoz
   static final Map<String, TextTheme?> googleFontsMap = {
     "Montserrat": Typography.englishLike2021.apply(fontFamily: "Montserrat"),
     "Figtree": Typography.englishLike2021.apply(fontFamily: "Figtree"),
   };
 
-  // Light Theme
-  static ThemeData lightTheme(BuildContext context, {CorePalette? palette}) {
-    var lightColors = AppColors.fromBrightness(Brightness.light);
+  /// Valódi M3 Expressive tónusos ColorScheme összeállítása.
+  static ColorScheme _buildColorScheme({
+    required Brightness brightness,
+    required Color seedColor,
+    required AccentColor accentColor,
+    required SettingsProvider settings,
+    required Color errorColor,
+  }) {
+    final baseScheme = ColorScheme.fromSeed(
+      seedColor: seedColor,
+      brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.expressive,
+    );
+
+    if (accentColor == AccentColor.custom) {
+      final customBg = settings.customBackgroundColor ?? baseScheme.surface;
+      final customHighlight =
+          settings.customHighlightColor ?? baseScheme.surfaceContainerLow;
+      final isDark = brightness == Brightness.dark;
+      final elevated = isDark
+          ? ColorsUtils().lighten(customHighlight, amount: 0.05)
+          : ColorsUtils().darken(customHighlight, amount: 0.03);
+      return baseScheme.copyWith(
+        primary: seedColor,
+        secondary: seedColor,
+        surface: customBg,
+        surfaceContainerLowest: customBg,
+        surfaceContainerLow: customHighlight,
+        surfaceContainer: customHighlight,
+        surfaceContainerHigh: elevated,
+        surfaceContainerHighest: isDark
+            ? ColorsUtils().lighten(customHighlight, amount: 0.09)
+            : ColorsUtils().darken(customHighlight, amount: 0.06),
+        error: errorColor,
+      );
+    }
+
+    return baseScheme.copyWith(
+      error: errorColor,
+    );
+  }
+
+  /// Közös M3 Expressive ThemeData építő világos és sötét módhoz.
+  static ThemeData _buildTheme(
+    BuildContext context, {
+    required Brightness brightness,
+    CorePalette? palette,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final appColors = AppColors.fromBrightness(brightness);
     final settings = Provider.of<SettingsProvider>(context, listen: false);
-    AccentColor accentColor = settings.accentColor;
+    final accentColor = settings.accentColor;
+
     final customAccentColor =
         accentColor == AccentColor.custom ? settings.customAccentColor : null;
     Color accent = customAccentColor ??
         accentColorMap[accentColor] ??
-        const Color(0x00000000);
+        const Color(0xFF247665);
 
     if (accentColor == AccentColor.adaptive) {
       final userSeed = settings.adaptiveSeedColor;
       if (userSeed != null) {
         accent = userSeed;
       } else if (palette != null) {
-        accent = _paletteAccentLight(palette)!;
+        accent = (isDark
+                ? _paletteAccentDark(palette)
+                : _paletteAccentLight(palette)) ??
+            accent;
       }
-    } else {
-      palette = null;
     }
 
-    Color backgroundColor = (accentColor == AccentColor.custom
-            ? settings.customBackgroundColor
-            : _paletteBackgroundLight(palette)) ??
-        lightColors.background;
-    Color highlightColor = (accentColor == AccentColor.custom
-            ? settings.customHighlightColor
-            : _paletteHighlightLight(palette)) ??
-        lightColors.highlight;
-    Color textColor = lightColors.text;
+    final colorScheme = _buildColorScheme(
+      brightness: brightness,
+      seedColor: accent,
+      accentColor: accentColor,
+      settings: settings,
+      errorColor: appColors.red,
+    );
 
-    Color newSecondary = (accentColor == AccentColor.adaptive ||
-                accentColor == AccentColor.custom ||
-                accentColor == AccentColor.ogfilc) ||
-            !settings.newColors
-        ? accent
-        : ColorsUtils().darken(accent, amount: 0.4);
-    Color newTertiary = (accentColor == AccentColor.adaptive ||
-                accentColor == AccentColor.custom ||
-                accentColor == AccentColor.ogfilc) ||
-            !settings.newColors
-        ? accent
-        : ColorsUtils().darken(accent, amount: 0.4);
+    final backgroundColor = colorScheme.surface;
+    final surfaceCard = colorScheme.surfaceContainerLow;
+    final textColor = colorScheme.onSurface;
+    final fontFamily = settings.fontFamily.isNotEmpty
+        ? settings.fontFamily
+        : _defaultFontFamily;
 
-    // Material You Expressive container colors (light)
-    Color primaryContainer = accent.withValues(alpha: 0.15);
-    Color onPrimaryContainer = ColorsUtils().darken(accent, amount: 0.35);
-    Color secondaryContainer = newSecondary.withValues(alpha: 0.12);
-    Color onSecondaryContainer =
-        ColorsUtils().darken(newSecondary, amount: 0.4);
-    Color tertiaryContainer = newTertiary.withValues(alpha: 0.10);
-    Color onTertiaryContainer = ColorsUtils().darken(newTertiary, amount: 0.45);
-    Color surfaceContainerHighest =
-        ColorsUtils().darken(highlightColor, amount: 0.04);
+    final baseTextTheme = googleFontsMap[fontFamily] ??
+        Typography.englishLike2021.apply(fontFamily: _defaultFontFamily);
+    final expressiveTextTheme = M3Expressive.buildTextTheme(
+      baseTextTheme,
+      textColor,
+    );
 
     return ThemeData(
-      brightness: Brightness.light,
+      brightness: brightness,
       useMaterial3: true,
-      fontFamily: _defaultFontFamily,
-      textTheme: !settings.titleOnlyFont
-          ? (googleFontsMap[settings.fontFamily]?.apply(bodyColor: textColor) ??
-              const TextTheme().apply(bodyColor: textColor))
-          : null,
+      fontFamily: fontFamily,
+      textTheme: !settings.titleOnlyFont ? expressiveTextTheme : null,
       scaffoldBackgroundColor: backgroundColor,
-      primaryColor: lightColors.filc,
-      dividerColor: const Color(0x00000000),
-      colorScheme: ColorScheme(
-        primary: accent,
-        onPrimary:
-            (accent.computeLuminance() > 0.5 ? Colors.black : Colors.white)
-                .withValues(alpha: .9),
-        primaryContainer: primaryContainer,
-        onPrimaryContainer: onPrimaryContainer,
-        secondary: newSecondary,
-        onSecondary: (newSecondary.computeLuminance() > 0.5
-                ? Colors.black
-                : Colors.white)
-            .withValues(alpha: .9),
-        secondaryContainer: secondaryContainer,
-        onSecondaryContainer: onSecondaryContainer,
-        tertiary: newTertiary,
-        onTertiary:
-            (newTertiary.computeLuminance() > 0.5 ? Colors.black : Colors.white)
-                .withValues(alpha: .9),
-        tertiaryContainer: tertiaryContainer,
-        onTertiaryContainer: onTertiaryContainer,
-        brightness: Brightness.light,
-        error: lightColors.red,
-        onError: Colors.white.withValues(alpha: .9),
-        surface: highlightColor,
-        onSurface: Colors.black.withValues(alpha: .9),
-        onSurfaceVariant: Colors.black.withValues(alpha: .6),
-        outline: accent.withValues(alpha: 0.3),
-        outlineVariant: Colors.black.withValues(alpha: 0.12),
-        surfaceContainerHighest: surfaceContainerHighest,
-        surfaceContainerHigh: highlightColor,
-        surfaceContainer: backgroundColor,
-        surfaceContainerLow: backgroundColor,
-        surfaceTint: accent,
-      ),
-      shadowColor: lightColors.shadow.withValues(alpha: .5),
+      primaryColor: colorScheme.primary,
+      dividerColor: Colors.transparent,
+      colorScheme: colorScheme,
+      shadowColor: isDark
+          ? Colors.black.withValues(alpha: 0.45)
+          : appColors.shadow.withValues(alpha: 0.35),
+      splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
         backgroundColor: backgroundColor,
+        surfaceTintColor: Colors.transparent,
         centerTitle: false,
         scrolledUnderElevation: 0,
         elevation: 0,
+        iconTheme: IconThemeData(color: colorScheme.onSurface),
         titleTextStyle: TextStyle(
           color: textColor,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-          fontFamily: _defaultFontFamily,
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.4,
+          fontFamily: fontFamily,
         ),
       ),
-      indicatorColor: accent,
-      iconTheme: IconThemeData(color: lightColors.text.withValues(alpha: .75)),
+      indicatorColor: colorScheme.primary,
+      iconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
       navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: accent.withValues(
-            alpha: accentColor == AccentColor.adaptive ? 0.5 : 0.85),
+        indicatorColor: colorScheme.secondaryContainer,
         indicatorShape: const StadiumBorder(),
-        iconTheme:
-            WidgetStateProperty.all(IconThemeData(color: lightColors.text)),
-        backgroundColor: highlightColor,
-        labelTextStyle: WidgetStateProperty.all(TextStyle(
-          fontSize: 12.0,
-          fontWeight: FontWeight.w600,
-          color: lightColors.text.withValues(alpha: 0.8),
-        )),
+        backgroundColor: colorScheme.surfaceContainer,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected
+                ? colorScheme.onSecondaryContainer
+                : colorScheme.onSurfaceVariant,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12.0,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+            color: selected
+                ? colorScheme.onSurface
+                : colorScheme.onSurfaceVariant,
+          );
+        }),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        height: 80.0,
+        height: 76.0,
         elevation: 0,
       ),
       cardTheme: CardThemeData(
-        color: highlightColor,
+        color: surfaceCard,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_cardRadius),
+          borderRadius: BorderRadius.circular(M3Expressive.radiusLarge),
         ),
         margin: EdgeInsets.zero,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_buttonRadius),
-          ),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            fontFamily: fontFamily,
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_buttonRadius),
-          ),
+          elevation: 0,
+          backgroundColor: colorScheme.surfaceContainerHigh,
+          foregroundColor: colorScheme.primary,
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            fontFamily: fontFamily,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_buttonRadius),
-          ),
+          shape: const StadiumBorder(),
+          side: BorderSide(color: colorScheme.outlineVariant, width: 1.2),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+            fontFamily: fontFamily,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_buttonRadius),
+          shape: const StadiumBorder(),
+          textStyle: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontFamily: fontFamily,
           ),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          shape: const StadiumBorder(),
+          selectedBackgroundColor: colorScheme.secondaryContainer,
+          selectedForegroundColor: colorScheme.onSecondaryContainer,
+          backgroundColor: colorScheme.surfaceContainerHigh,
+          foregroundColor: colorScheme.onSurfaceVariant,
+          side: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.onPrimary;
+          }
+          return colorScheme.outline;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colorScheme.primary;
+          }
+          return colorScheme.surfaceContainerHighest;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return Colors.transparent;
+          }
+          return colorScheme.outline;
+        }),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: primaryContainer,
+        fillColor: colorScheme.surfaceContainerHigh,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_inputRadius),
+          borderRadius: BorderRadius.circular(M3Expressive.radiusMedium),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_inputRadius),
+          borderRadius: BorderRadius.circular(M3Expressive.radiusMedium),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_inputRadius),
-          borderSide: BorderSide(color: accent, width: 2),
+          borderRadius: BorderRadius.circular(M3Expressive.radiusMedium),
+          borderSide: BorderSide(color: colorScheme.primary, width: 2),
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        shape: RoundedRectangleBorder(
+        backgroundColor: colorScheme.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+        dragHandleSize: const Size(36, 4),
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(_expressiveRadius),
-            topRight: Radius.circular(_expressiveRadius),
+            topLeft: Radius.circular(M3Expressive.radiusExtraLarge),
+            topRight: Radius.circular(M3Expressive.radiusExtraLarge),
           ),
         ),
         clipBehavior: Clip.antiAlias,
       ),
       dialogTheme: DialogThemeData(
+        backgroundColor: colorScheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_expressiveRadius),
+          borderRadius: BorderRadius.circular(M3Expressive.radiusExtraLarge),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: primaryContainer,
+        backgroundColor: colorScheme.surfaceContainerHigh,
+        selectedColor: colorScheme.secondaryContainer,
         shape: const StadiumBorder(),
+        side: BorderSide.none,
         elevation: 0,
         labelStyle: TextStyle(
-          color: onPrimaryContainer,
-          fontWeight: FontWeight.w500,
+          color: colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: accent,
-        foregroundColor:
-            accent.computeLuminance() > 0.5 ? Colors.black : Colors.white,
+        backgroundColor: colorScheme.primaryContainer,
+        foregroundColor: colorScheme.onPrimaryContainer,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
         elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
         extendedPadding: const EdgeInsets.symmetric(horizontal: 24),
       ),
       sliderTheme: SliderThemeData(
-        inactiveTrackColor: accent.withValues(alpha: .25),
-        activeTrackColor: accent,
-        thumbColor: accent,
-        trackHeight: 6,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
+        inactiveTrackColor: colorScheme.surfaceContainerHighest,
+        activeTrackColor: colorScheme.primary,
+        thumbColor: colorScheme.primary,
+        trackHeight: 8,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 11),
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
-      expansionTileTheme: ExpansionTileThemeData(iconColor: accent),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colorScheme.primary,
+        linearTrackColor: colorScheme.surfaceContainerHighest,
+        circularTrackColor: colorScheme.surfaceContainerHighest,
+      ),
+      expansionTileTheme: ExpansionTileThemeData(
+        iconColor: colorScheme.primary,
+        collapsedIconColor: colorScheme.onSurfaceVariant,
+        shape: const Border(),
+        collapsedShape: const Border(),
+      ),
       listTileTheme: ListTileThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(M3Expressive.radiusMedium),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(M3Expressive.radiusMedium),
         ),
-        backgroundColor: ColorsUtils().darken(backgroundColor, amount: 0.12),
-        contentTextStyle: TextStyle(color: textColor),
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: TextStyle(
+          color: colorScheme.onInverseSurface,
+          fontWeight: FontWeight.w600,
+        ),
       ),
-      cardColor: highlightColor,
+      cardColor: surfaceCard,
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: Provider.of<ThemeModeObserver>(context, listen: false)
                 .updateNavbarColor
@@ -296,259 +365,11 @@ class AppTheme {
     );
   }
 
-  // Dark Theme
-  static ThemeData darkTheme(BuildContext context, {CorePalette? palette}) {
-    var darkColors = AppColors.fromBrightness(Brightness.dark);
-    final settings = Provider.of<SettingsProvider>(context, listen: false);
-    AccentColor accentColor = settings.accentColor;
-    final customAccentColor =
-        accentColor == AccentColor.custom ? settings.customAccentColor : null;
-    Color accent = customAccentColor ??
-        accentColorMap[accentColor] ??
-        const Color(0x00000000);
+  // Világos M3 Expressive téma
+  static ThemeData lightTheme(BuildContext context, {CorePalette? palette}) =>
+      _buildTheme(context, brightness: Brightness.light, palette: palette);
 
-    if (accentColor == AccentColor.adaptive) {
-      final userSeed = settings.adaptiveSeedColor;
-      if (userSeed != null) {
-        accent = userSeed;
-      } else if (palette != null) {
-        accent = _paletteAccentDark(palette)!;
-      }
-    } else {
-      palette = null;
-    }
-
-    Color backgroundColor = (accentColor == AccentColor.custom
-            ? settings.customBackgroundColor
-            : _paletteBackgroundDark(palette)) ??
-        darkColors.background;
-    Color highlightColor = (accentColor == AccentColor.custom
-            ? settings.customHighlightColor
-            : _paletteHighlightDark(palette)) ??
-        darkColors.highlight;
-    Color textColor = darkColors.text;
-
-    Color newSecondary = (accentColor == AccentColor.adaptive ||
-                accentColor == AccentColor.custom ||
-                accentColor == AccentColor.ogfilc) ||
-            !settings.newColors
-        ? accent
-        : ColorsUtils().lighten(accent, amount: 0.22);
-    Color newTertiary = (accentColor == AccentColor.adaptive ||
-                accentColor == AccentColor.custom ||
-                accentColor == AccentColor.ogfilc) ||
-            !settings.newColors
-        ? accent
-        : ColorsUtils().darken(accent,
-            amount: 0.1); // dark mode: tertiary is way darker than secondary
-
-    // Material You Expressive container colors (dark)
-    Color primaryContainer = accent.withValues(alpha: 0.20);
-    Color onPrimaryContainer = ColorsUtils().lighten(accent, amount: 0.20);
-    Color secondaryContainer = newSecondary.withValues(alpha: 0.15);
-    Color onSecondaryContainer =
-        ColorsUtils().lighten(newSecondary, amount: 0.15);
-    Color tertiaryContainer = newTertiary.withValues(alpha: 0.12);
-    Color onTertiaryContainer =
-        ColorsUtils().lighten(newTertiary, amount: 0.25);
-    Color surfaceContainerHighest =
-        ColorsUtils().lighten(highlightColor, amount: 0.06);
-
-    return ThemeData(
-      brightness: Brightness.dark,
-      useMaterial3: true,
-      fontFamily: _defaultFontFamily,
-      textTheme: !settings.titleOnlyFont
-          ? (googleFontsMap[settings.fontFamily]?.apply(bodyColor: textColor))
-          : null,
-      scaffoldBackgroundColor: backgroundColor,
-      primaryColor: darkColors.filc,
-      dividerColor: const Color(0x00000000),
-      colorScheme: ColorScheme(
-        primary: accent,
-        onPrimary:
-            (accent.computeLuminance() > 0.5 ? Colors.black : Colors.white)
-                .withValues(alpha: .9),
-        primaryContainer: primaryContainer,
-        onPrimaryContainer: onPrimaryContainer,
-        secondary: newSecondary,
-        onSecondary: (newSecondary.computeLuminance() > 0.5
-                ? Colors.black
-                : Colors.white)
-            .withValues(alpha: .9),
-        secondaryContainer: secondaryContainer,
-        onSecondaryContainer: onSecondaryContainer,
-        tertiary: newTertiary,
-        onTertiary:
-            (newTertiary.computeLuminance() > 0.5 ? Colors.black : Colors.white)
-                .withValues(alpha: .9),
-        tertiaryContainer: tertiaryContainer,
-        onTertiaryContainer: onTertiaryContainer,
-        brightness: Brightness.dark,
-        error: darkColors.red,
-        onError: Colors.black.withValues(alpha: .9),
-        surface: highlightColor,
-        onSurface: Colors.white.withValues(alpha: .9),
-        onSurfaceVariant: Colors.white.withValues(alpha: .6),
-        outline: accent.withValues(alpha: 0.35),
-        outlineVariant: Colors.white.withValues(alpha: 0.12),
-        surfaceContainerHighest: surfaceContainerHighest,
-        surfaceContainerHigh: highlightColor,
-        surfaceContainer: backgroundColor,
-        surfaceContainerLow: backgroundColor,
-        surfaceTint: accent,
-      ),
-      shadowColor: highlightColor.withValues(alpha: .5),
-      appBarTheme: AppBarTheme(
-        backgroundColor: backgroundColor,
-        centerTitle: false,
-        scrolledUnderElevation: 0,
-        elevation: 0,
-        titleTextStyle: TextStyle(
-          color: textColor,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-          fontFamily: _defaultFontFamily,
-        ),
-      ),
-      indicatorColor: accent,
-      iconTheme: IconThemeData(color: darkColors.text.withValues(alpha: .75)),
-      navigationBarTheme: NavigationBarThemeData(
-        indicatorColor: accent.withValues(
-            alpha: accentColor == AccentColor.adaptive ? 0.5 : 0.85),
-        indicatorShape: const StadiumBorder(),
-        iconTheme:
-            WidgetStateProperty.all(IconThemeData(color: darkColors.text)),
-        backgroundColor: highlightColor,
-        labelTextStyle: WidgetStateProperty.all(TextStyle(
-          fontSize: 12.0,
-          fontWeight: FontWeight.w600,
-          color: darkColors.text.withValues(alpha: 0.8),
-        )),
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        height: 80.0,
-        elevation: 0,
-      ),
-      cardTheme: CardThemeData(
-        color: highlightColor,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_cardRadius),
-        ),
-        margin: EdgeInsets.zero,
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_buttonRadius),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_buttonRadius),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_buttonRadius),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_buttonRadius),
-          ),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: primaryContainer,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_inputRadius),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_inputRadius),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(_inputRadius),
-          borderSide: BorderSide(color: accent, width: 2),
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      ),
-      bottomSheetTheme: BottomSheetThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(_expressiveRadius),
-            topRight: Radius.circular(_expressiveRadius),
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-      ),
-      dialogTheme: DialogThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_expressiveRadius),
-        ),
-      ),
-      chipTheme: ChipThemeData(
-        backgroundColor: primaryContainer,
-        shape: const StadiumBorder(),
-        elevation: 0,
-        labelStyle: TextStyle(
-          color: onPrimaryContainer,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: accent,
-        foregroundColor:
-            accent.computeLuminance() > 0.5 ? Colors.black : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        elevation: 0,
-        extendedPadding: const EdgeInsets.symmetric(horizontal: 24),
-      ),
-      sliderTheme: SliderThemeData(
-        inactiveTrackColor: accent.withValues(alpha: .25),
-        activeTrackColor: accent,
-        thumbColor: accent,
-        trackHeight: 6,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
-      ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
-      expansionTileTheme: ExpansionTileThemeData(iconColor: accent),
-      listTileTheme: ListTileThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-      ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-      cardColor: highlightColor,
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: Provider.of<ThemeModeObserver>(context, listen: false)
-                .updateNavbarColor
-            ? backgroundColor
-            : null,
-      ),
-    );
-  }
+  // Sötét M3 Expressive téma
+  static ThemeData darkTheme(BuildContext context, {CorePalette? palette}) =>
+      _buildTheme(context, brightness: Brightness.dark, palette: palette);
 }
