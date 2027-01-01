@@ -135,9 +135,9 @@ class MessagesPageState extends State<MessagesPage>
                             decoration: BoxDecoration(
                               color: Theme.of(context)
                                   .colorScheme
-                                  .onPrimaryContainer
-                                  .withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(14.0),
+                                  .surface
+                                  .withValues(alpha: 0.78),
+                              borderRadius: BorderRadius.circular(999.0),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -147,17 +147,17 @@ class MessagesPageState extends State<MessagesPage>
                                   size: 16.0,
                                   color: Theme.of(context)
                                       .colorScheme
-                                      .onPrimaryContainer,
+                                      .onSurface,
                                 ),
                                 const SizedBox(width: 6.0),
                                 Text(
                                   "Send".i18n,
                                   style: TextStyle(
-                                    fontSize: 13.0,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
                                     color: Theme.of(context)
                                         .colorScheme
-                                        .onPrimaryContainer,
+                                        .onSurface,
                                   ),
                                 ),
                               ],
@@ -172,37 +172,37 @@ class MessagesPageState extends State<MessagesPage>
                     builder: (context, _) => TabBar(
                       controller: tabController,
                       dividerColor: Colors.transparent,
-                      labelColor:
-                          Theme.of(context).colorScheme.secondary,
+                      labelColor: Theme.of(context).colorScheme.onSurface,
                       unselectedLabelColor: Theme.of(context)
                           .colorScheme
                           .onPrimaryContainer
-                          .withValues(alpha: 0.65),
+                          .withValues(alpha: 0.72),
                       labelStyle: const TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                         fontSize: 13.5,
                       ),
                       unselectedLabelStyle: const TextStyle(
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         fontSize: 13.5,
                       ),
                       indicatorSize: TabBarIndicatorSize.tab,
                       indicatorPadding: const EdgeInsets.symmetric(
-                          horizontal: 8.0, vertical: 6.0),
+                          horizontal: 6.0, vertical: 6.0),
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,
                       indicator: BoxDecoration(
                         color: Theme.of(context)
                             .colorScheme
-                            .secondary
-                            .withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(14.0),
+                            .surface
+                            .withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(999.0),
                       ),
+                      splashBorderRadius: BorderRadius.circular(999.0),
                       overlayColor: WidgetStateProperty.all(
                         Theme.of(context)
                             .colorScheme
-                            .secondary
-                            .withValues(alpha: 0.08),
+                            .surface
+                            .withValues(alpha: 0.2),
                       ),
                       onTap: (_) => performHapticFeedback(settings.vibrate),
                       padding: const EdgeInsets.fromLTRB(12.0, 8.0, 12.0, 14.0),

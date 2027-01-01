@@ -2970,11 +2970,11 @@ class _ThemeColorPicker extends StatelessWidget {
     final isSystem = selectedColor == null;
 
     return Padding(
-      padding: const EdgeInsets.only(left: 24.0, right: 24.0, bottom: 14.0),
+      padding: const EdgeInsets.only(left: 20.0, right: 20.0, bottom: 14.0),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16.0),
+        borderRadius: BorderRadius.circular(24.0),
         child: Container(
-          color: Theme.of(context).colorScheme.surface,
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -299,14 +299,14 @@ class TimetablePageState extends State<TimetablePage>
                             ),
                           ),
                         ),
-                        // Compact inline week selector
+                        // Kompakt M3 Expressive hétválasztó kapszula
                         Container(
                           decoration: BoxDecoration(
                             color: Theme.of(context)
                                 .colorScheme
-                                .onPrimaryContainer
-                                .withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(24.0),
+                                .surface
+                                .withValues(alpha: 0.72),
+                            borderRadius: BorderRadius.circular(999.0),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -422,31 +422,32 @@ class TimetablePageState extends State<TimetablePage>
                         controller: _tabController,
                         dividerColor: Colors.transparent,
                         labelPadding: EdgeInsets.zero,
-                        labelColor: Theme.of(context).colorScheme.secondary,
+                        labelColor: Theme.of(context).colorScheme.onSurface,
                         unselectedLabelColor: Theme.of(context)
                             .colorScheme
                             .onPrimaryContainer
-                            .withValues(alpha: 0.65),
+                            .withValues(alpha: 0.72),
                         labelStyle: const TextStyle(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                         unselectedLabelStyle: const TextStyle(
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                         ),
                         indicatorSize: TabBarIndicatorSize.tab,
                         indicatorPadding: const EdgeInsets.symmetric(
-                            horizontal: 8.0, vertical: 6.0),
+                            horizontal: 6.0, vertical: 4.0),
                         indicator: BoxDecoration(
                           color: Theme.of(context)
                               .colorScheme
-                              .secondary
-                              .withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14.0),
+                              .surface
+                              .withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(20.0),
                         ),
+                        splashBorderRadius: BorderRadius.circular(20.0),
                         overlayColor: WidgetStateProperty.all(Theme.of(context)
                             .colorScheme
-                            .secondary
-                            .withValues(alpha: 0.08)),
+                            .surface
+                            .withValues(alpha: 0.2)),
                         onTap: (_) =>
                             performHapticFeedback(settingsProvider.vibrate),
                         padding:
@@ -456,14 +457,11 @@ class TimetablePageState extends State<TimetablePage>
                               _controller.days![index].first.date, now);
                           final isSelected = _tabController.index == index;
                           final dotColor = isSelected
-                              ? Theme.of(context)
-                                  .colorScheme
-                                  .secondary
-                                  .withValues(alpha: 0.6)
+                              ? Theme.of(context).colorScheme.primary
                               : Theme.of(context)
                                   .colorScheme
                                   .onPrimaryContainer
-                                  .withValues(alpha: 0.45);
+                                  .withValues(alpha: 0.55);
                           final label = dayLabels[index];
                           return Tab(
                             height: 50.0,

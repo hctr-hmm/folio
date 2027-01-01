@@ -235,14 +235,16 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                                         context)
                                                     .fontFamily,
                                                 textStyle: TextStyle(
-                                                  fontWeight: FontWeight.w800,
-                                                  fontSize: 30.0,
+                                                  fontWeight: FontWeight.w900,
+                                                  fontSize: 32.0,
+                                                  letterSpacing: -0.6,
                                                   color: greetingColor,
                                                 ),
                                               )
                                             : TextStyle(
-                                                fontWeight: FontWeight.w800,
-                                                fontSize: 30.0,
+                                                fontWeight: FontWeight.w900,
+                                                fontSize: 32.0,
+                                                letterSpacing: -0.6,
                                                 color: greetingColor,
                                               ),
                                   ),
@@ -255,8 +257,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                     textAlign: TextAlign.start,
                                     style: TextStyle(
                                       fontSize: 14.0,
-                                      fontWeight: FontWeight.w500,
-                                      color: dateColor,
+                                      fontWeight: FontWeight.w600,
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],

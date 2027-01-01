@@ -397,18 +397,18 @@ class _GradesPageState extends State<GradesPage>
                             AppLockBlur(
                                 child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
+                                  horizontal: 12, vertical: 5),
                               decoration: BoxDecoration(
-                                color: colorScheme.onPrimaryContainer
-                                    .withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(12),
+                                color: colorScheme.surface
+                                    .withValues(alpha: 0.72),
+                                borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
                                 currentAvg.toStringAsFixed(2),
                                 style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: colorScheme.onPrimaryContainer,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                             )),
@@ -420,16 +420,16 @@ class _GradesPageState extends State<GradesPage>
                             GestureDetector(
                               onTap: () => _openCalculator(context),
                               child: Container(
-                                padding: const EdgeInsets.all(8.0),
+                                padding: const EdgeInsets.all(10.0),
                                 decoration: BoxDecoration(
-                                  color: colorScheme.onPrimaryContainer
-                                      .withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(12.0),
+                                  color: colorScheme.surface
+                                      .withValues(alpha: 0.72),
+                                  shape: BoxShape.circle,
                                 ),
                                 child: Icon(
                                   Icons.calculate_outlined,
-                                  size: 18.0,
-                                  color: colorScheme.onPrimaryContainer,
+                                  size: 19.0,
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -439,29 +439,30 @@ class _GradesPageState extends State<GradesPage>
                     TabBar(
                       controller: _tabController,
                       dividerColor: Colors.transparent,
-                      labelColor: colorScheme.secondary,
+                      labelColor: colorScheme.onSurface,
                       unselectedLabelColor: colorScheme.onPrimaryContainer
-                          .withValues(alpha: 0.65),
+                          .withValues(alpha: 0.72),
                       labelStyle: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14.0,
                       ),
                       unselectedLabelStyle: const TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.0,
                       ),
                       indicatorSize: TabBarIndicatorSize.tab,
                       indicatorPadding: const EdgeInsets.symmetric(
-                          horizontal: 8.0, vertical: 6.0),
+                          horizontal: 6.0, vertical: 6.0),
                       isScrollable: false,
                       indicator: BoxDecoration(
-                        color: colorScheme.secondary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(14.0),
+                        color: colorScheme.surface.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(999.0),
                       ),
+                      splashBorderRadius: BorderRadius.circular(999.0),
                       overlayColor: WidgetStateProperty.all(
-                        colorScheme.secondary.withValues(alpha: 0.08),
+                        colorScheme.surface.withValues(alpha: 0.2),
                       ),
-                      padding: const EdgeInsets.fromLTRB(12.0, 8.0, 12.0, 14.0),
+                      padding: const EdgeInsets.fromLTRB(14.0, 8.0, 14.0, 14.0),
                       tabs: [
                         Tab(text: 'subjects_tab'.i18n),
                         Tab(text: 'grades_tab'.i18n),

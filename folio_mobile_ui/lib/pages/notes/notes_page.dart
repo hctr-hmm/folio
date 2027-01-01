@@ -372,12 +372,12 @@ if (selfNoteProvider.todos.isNotEmpty) {
                           child: Container(
                             padding: const EdgeInsets.all(10.0),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.onPrimaryContainer.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(14.0),
+                              color: colorScheme.surface.withValues(alpha: 0.72),
+                              shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.search_rounded,
-                              color: Theme.of(context).colorScheme.onPrimaryContainer,
+                              color: colorScheme.onSurface,
                               size: 20.0,
                             ),
                           ),

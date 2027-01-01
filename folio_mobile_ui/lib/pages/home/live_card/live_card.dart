@@ -86,20 +86,20 @@ class LiveCardStateA extends State<LiveCard> {
     required String room,
     bool italic = false,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: [
         Container(
-          width: 38.0,
-          height: 38.0,
+          width: 42.0,
+          height: 42.0,
           decoration: BoxDecoration(
-            color:
-                Theme.of(context).colorScheme.secondary.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10.0),
+            color: colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(14.0),
           ),
           child: Icon(
             icon,
-            size: 19.0,
-            color: Theme.of(context).colorScheme.secondary,
+            size: 20.0,
+            color: colorScheme.onPrimaryContainer,
           ),
         ),
         const SizedBox(width: 12.0),
@@ -108,7 +108,8 @@ class LiveCardStateA extends State<LiveCard> {
             name,
             style: TextStyle(
               fontSize: 20.0,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
               fontStyle: italic ? FontStyle.italic : null,
             ),
             maxLines: 1,
@@ -124,13 +125,17 @@ class LiveCardStateA extends State<LiveCard> {
   }
 
   Widget _roomPill(String room, {Color? color}) {
-    final c = color ?? Theme.of(context).colorScheme.secondary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final bg = color != null
+        ? color.withValues(alpha: 0.16)
+        : colorScheme.tertiaryContainer;
+    final fg = color ?? colorScheme.onTertiaryContainer;
     return Container(
-      constraints: const BoxConstraints(maxWidth: 88.0),
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+      constraints: const BoxConstraints(maxWidth: 96.0),
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5.0),
       decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8.0),
+        color: bg,
+        borderRadius: BorderRadius.circular(999.0),
       ),
       child: Text(
         room,
@@ -138,7 +143,7 @@ class LiveCardStateA extends State<LiveCard> {
         style: TextStyle(
           fontSize: 12.0,
           fontWeight: FontWeight.w700,
-          color: c.withValues(alpha: 0.9),
+          color: fg,
         ),
       ),
     );
@@ -591,19 +596,20 @@ class LiveCardStateA extends State<LiveCard> {
                     Row(
                       children: [
                         Container(
-                          width: 38.0,
-                          height: 38.0,
+                          width: 42.0,
+                          height: 42.0,
                           decoration: BoxDecoration(
                             color: Theme.of(context)
                                 .colorScheme
-                                .tertiary
-                                .withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10.0),
+                                .tertiaryContainer,
+                            borderRadius: BorderRadius.circular(14.0),
                           ),
                           child: Icon(
                             Icons.local_cafe_outlined,
-                            size: 19.0,
-                            color: Theme.of(context).colorScheme.tertiary,
+                            size: 20.0,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onTertiaryContainer,
                           ),
                         ),
                         const SizedBox(width: 12.0),

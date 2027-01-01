@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio/theme/expressive.dart';
 
 class LiveCardWidget extends StatefulWidget {
   const LiveCardWidget({
@@ -19,21 +20,26 @@ class _LiveCardWidgetState extends State<LiveCardWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
       onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _pressed ? 0.984 : 1.0,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
+        scale: _pressed ? 0.975 : 1.0,
+        duration: M3Expressive.fastDuration,
+        curve: M3Expressive.spatialCurve,
         child: Container(
           width: double.infinity,
-          clipBehavior: Clip.hardEdge,
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(20.0),
+            color: colorScheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(M3Expressive.radiusExtraLarge),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+              width: 1.0,
+            ),
           ),
           child: widget.child,
         ),

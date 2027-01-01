@@ -279,7 +279,7 @@ class AbsencesPageState extends State<AbsencesPage>
                               context: context,
                               builder: (context) => AlertDialog(
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12.0)),
+                                    borderRadius: BorderRadius.circular(28.0)),
                                 title: Text("attention".i18n),
                                 content: Text("attention_body".i18n),
                                 actions: [
@@ -307,34 +307,35 @@ class AbsencesPageState extends State<AbsencesPage>
                     builder: (context, _) => TabBar(
                       controller: _tabController,
                       dividerColor: Colors.transparent,
-                      labelColor: Theme.of(context).colorScheme.secondary,
+                      labelColor: Theme.of(context).colorScheme.onSurface,
                       unselectedLabelColor: Theme.of(context)
                           .colorScheme
                           .onPrimaryContainer
-                          .withValues(alpha: 0.65),
+                          .withValues(alpha: 0.72),
                       labelStyle: const TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                         fontSize: 13.5,
                       ),
                       unselectedLabelStyle: const TextStyle(
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
                         fontSize: 13.5,
                       ),
                       indicatorSize: TabBarIndicatorSize.tab,
                       indicatorPadding: const EdgeInsets.symmetric(
-                          horizontal: 8.0, vertical: 6.0),
+                          horizontal: 6.0, vertical: 6.0),
                       indicator: BoxDecoration(
                         color: Theme.of(context)
                             .colorScheme
-                            .secondary
-                            .withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(14.0),
+                            .surface
+                            .withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(999.0),
                       ),
+                      splashBorderRadius: BorderRadius.circular(999.0),
                       overlayColor: WidgetStateProperty.all(
                         Theme.of(context)
                             .colorScheme
-                            .secondary
-                            .withValues(alpha: 0.08),
+                            .surface
+                            .withValues(alpha: 0.2),
                       ),
                       onTap: (_) => performHapticFeedback(
                           Provider.of<SettingsProvider>(context, listen: false).vibrate),
