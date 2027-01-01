@@ -8,9 +8,10 @@ class BottomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: colorScheme.surfaceContainerLow,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(28.0),
         ),
@@ -19,12 +20,12 @@ class BottomCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 42.0,
+            width: 36.0,
             height: 4.0,
-            margin: const EdgeInsets.only(top: 12.0, bottom: 4.0),
+            margin: const EdgeInsets.only(top: 12.0, bottom: 8.0),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(45.0),
-              color: AppColors.of(context).text.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(999.0),
+              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
             ),
           ),
           if (child != null) child!,

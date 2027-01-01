@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio/theme/expressive.dart';
 
 class ActionButton extends StatelessWidget {
   const ActionButton(
@@ -10,31 +11,39 @@ class ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final bgColor = activeColor != null
+        ? activeColor!.withValues(alpha: 0.18)
+        : colorScheme.secondaryContainer;
+    final fgColor = activeColor ?? colorScheme.onSecondaryContainer;
+
     return Padding(
-      padding: const EdgeInsets.only(top: 6.0, bottom: 6.0, right: 3.0),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(6.0),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          height: 32.0,
-          decoration: BoxDecoration(
-            color: (activeColor ?? Theme.of(context).colorScheme.secondary)
-                .withValues(alpha: 0.25),
-            borderRadius: BorderRadius.circular(6.0),
+      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 3.0),
+      child: Material(
+        color: bgColor,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: M3Expressive.fastDuration,
+            curve: M3Expressive.spatialCurve,
+            height: 40.0,
+            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 18.0),
+            child: Center(
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: fgColor,
+                ),
+              ),
+            ),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 12.0),
-          child: Center(
-              child: Text(label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 15.0,
-                      fontWeight: FontWeight.w600,
-                      color: activeColor ??
-                          Theme.of(context).colorScheme.secondary))),
         ),
       ),
     );

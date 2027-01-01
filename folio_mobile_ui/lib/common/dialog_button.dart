@@ -8,14 +8,19 @@ class DialogButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RawMaterialButton(
+    final colorScheme = Theme.of(context).colorScheme;
+    return TextButton(
       onPressed: onTap,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
+      style: TextButton.styleFrom(
+        foregroundColor: colorScheme.primary,
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
+      ),
       child: Text(
-        label.toUpperCase(),
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.secondary,
+        label,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 14.5,
         ),
       ),
     );

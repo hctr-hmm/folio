@@ -31,24 +31,33 @@ class PanelButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final button = RawMaterialButton(
       onPressed: !longPressInstead ? onPressed : null,
       onLongPress: longPressInstead ? onPressed : onLongPress,
       padding: padding,
       shape: RoundedRectangleBorder(
-          borderRadius: borderRadius ?? BorderRadius.circular(12.0)),
+          borderRadius: borderRadius ?? BorderRadius.circular(18.0)),
       fillColor: background
-          ? Colors.white.withValues(
-              alpha:
-                  Theme.of(context).brightness == Brightness.light ? .35 : .2)
+          ? colorScheme.surfaceContainerHigh.withValues(alpha: 0.72)
           : null,
       child: ListTile(
         leading: leading != null
-            ? Theme(
-                data: Theme.of(context).copyWith(
-                    iconTheme: IconThemeData(
-                        color: Theme.of(context).colorScheme.secondary)),
-                child: leading!,
+            ? Container(
+                width: 40.0,
+                height: 40.0,
+                decoration: BoxDecoration(
+                  color: colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(14.0),
+                ),
+                alignment: Alignment.center,
+                child: IconTheme(
+                  data: IconThemeData(
+                    color: colorScheme.onSecondaryContainer,
+                    size: 20.0,
+                  ),
+                  child: leading!,
+                ),
               )
             : null,
         trailing: trailingDivider
@@ -57,10 +66,10 @@ class PanelButton extends StatelessWidget {
                 children: [
                   Container(
                     margin: const EdgeInsets.only(right: 6.0),
-                    width: 2.0,
-                    height: 32.0,
+                    width: 1.5,
+                    height: 28.0,
                     decoration: BoxDecoration(
-                      color: AppColors.of(context).text.withValues(alpha: .15),
+                      color: colorScheme.outlineVariant,
                       borderRadius: BorderRadius.circular(45.0),
                     ),
                   ),
@@ -70,13 +79,14 @@ class PanelButton extends StatelessWidget {
             : trailing,
         title: title != null
             ? DefaultTextStyle(
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium!
-                    .copyWith(fontWeight: FontWeight.w600, fontSize: 16.0),
+                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15.5,
+                      color: colorScheme.onSurface,
+                    ),
                 child: title!)
             : null,
-        contentPadding: EdgeInsets.zero,
+        contentPadding: const EdgeInsets.symmetric(vertical: 2.0),
         visualDensity: VisualDensity.compact,
       ),
     );

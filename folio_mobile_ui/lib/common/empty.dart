@@ -59,34 +59,47 @@ class Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     int index = alwaysRandom
-    ? Random().nextInt(faces.length)
-    : Random(DateTime.now().minute).nextInt(faces.length);
+        ? Random().nextInt(faces.length)
+        : Random(DateTime.now().minute).nextInt(faces.length);
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Text.rich(
-          TextSpan(
-            text: faces[index],
-            style: TextStyle(
-                fontSize: 32.0,
-                fontWeight: FontWeight.w500,
-                color: AppColors.of(context).text.withValues(alpha: .75)),
-            children: subtitle != null
-                ? [
-                    TextSpan(
-                        text: "\n${subtitle!}",
-                        style: TextStyle(
-                            fontSize: 18.0,
-                            height: 2.0,
-                            color: AppColors.of(context)
-                                .text
-                                .withValues(alpha: .5)))
-                  ]
-                : [],
-          ),
-          textAlign: TextAlign.center,
+        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24.0, vertical: 14.0),
+              decoration: BoxDecoration(
+                color: colorScheme.secondaryContainer.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(24.0),
+              ),
+              child: Text(
+                faces[index],
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 28.0,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSecondaryContainer,
+                ),
+              ),
+            ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 14.0),
+              Text(
+                subtitle!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

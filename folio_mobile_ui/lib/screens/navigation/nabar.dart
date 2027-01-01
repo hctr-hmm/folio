@@ -19,21 +19,25 @@ class Navbar extends StatelessWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20.0, 8.0, 20.0, 10.0),
+        padding: const EdgeInsets.fromLTRB(18.0, 8.0, 18.0, 12.0),
         child: Container(
-          height: 64.0,
+          height: 68.0,
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(36.0),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+              width: 1.0,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.10),
-                blurRadius: 20,
-                offset: const Offset(0, 4),
-                spreadRadius: 2,
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 24,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
+          padding: const EdgeInsets.symmetric(horizontal: 6.0),
           child: Row(
             children: List.generate(
               items.length,

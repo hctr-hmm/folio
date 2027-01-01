@@ -1,5 +1,5 @@
 import 'package:folio/models/settings.dart';
-import 'package:folio/theme/colors/colors.dart';
+import 'package:folio/theme/expressive.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,7 +12,7 @@ class SplittedPanel extends StatelessWidget {
     this.cardPadding,
     this.hasShadow = true,
     this.isSeparated = false,
-    this.spacing = 6.0,
+    this.spacing = M3Expressive.segmentedGap,
     this.isTransparent = false,
     this.hasBorder = false,
   });
@@ -29,59 +29,49 @@ class SplittedPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double sp = spacing;
+    final colorScheme = Theme.of(context).colorScheme;
+    final double sp = isSeparated ? 8.0 : spacing;
 
-    if (isSeparated && spacing == 6.0) {
-      sp = 9.0;
-    }
-
-    List<Widget> childrenInMyBasement = [];
+    final List<Widget> segmentedItems = [];
 
     if (children != null) {
-      var i = 0;
-
-      for (var widget in children!) {
-        var w = Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: isTransparent
-                ? Colors.transparent
-                : Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(i == 0 ? 16.0 : 8.0),
-              bottom: Radius.circular(children!.length == i + 1 ? 16.0 : 8.0),
+      final total = children!.length;
+      for (var i = 0; i < total; i++) {
+        final radius = isSeparated
+            ? BorderRadius.circular(M3Expressive.radiusLarge)
+            : M3Expressive.segmentedRadius(i, total);
+        segmentedItems.add(
+          Container(
+            width: double.infinity,
+            margin: EdgeInsets.only(top: i == 0 ? 0.0 : sp),
+            decoration: BoxDecoration(
+              color: isTransparent
+                  ? Colors.transparent
+                  : colorScheme.surfaceContainerLow,
+              borderRadius: radius,
+              border: hasBorder
+                  ? Border.all(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                      width: 1.0,
+                    )
+                  : null,
             ),
-            border: hasBorder
-                ? Border.all(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .secondary
-                        .withValues(alpha: .25),
-                    width: 1.0)
-                : null,
+            clipBehavior: isTransparent ? Clip.none : Clip.antiAlias,
+            padding: cardPadding ?? EdgeInsets.zero,
+            child: children![i],
           ),
-          margin: EdgeInsets.only(top: i == 0 ? 0.0 : sp),
-          padding: cardPadding ?? EdgeInsets.zero,
-          child: widget,
         );
-
-        childrenInMyBasement.add(w);
-
-        i++;
       }
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // title
         if (title != null)
           SplittedPanelTitle(
             title: title!,
             leftPadding: (padding?.horizontal ?? 48.0) / 2,
           ),
-
-        // body
         if (children != null)
           Container(
             width: double.infinity,
@@ -92,15 +82,15 @@ class SplittedPanel extends StatelessWidget {
                     Provider.of<SettingsProvider>(context, listen: false)
                         .shadowEffect)
                   BoxShadow(
-                    offset: const Offset(0, 21),
-                    blurRadius: 23.0,
-                    color: Theme.of(context).shadowColor,
+                    offset: const Offset(0, 10),
+                    blurRadius: 20.0,
+                    color: Theme.of(context).shadowColor.withValues(alpha: 0.2),
                   )
               ],
             ),
             padding: padding ??
-                const EdgeInsets.only(bottom: 20.0, left: 24.0, right: 24.0),
-            child: Column(children: childrenInMyBasement),
+                const EdgeInsets.only(bottom: 20.0, left: 20.0, right: 20.0),
+            child: Column(children: segmentedItems),
           ),
       ],
     );
@@ -109,19 +99,23 @@ class SplittedPanel extends StatelessWidget {
 
 class SplittedPanelTitle extends StatelessWidget {
   const SplittedPanelTitle(
-      {super.key, required this.title, this.leftPadding = 24.0});
+      {super.key, required this.title, this.leftPadding = 20.0});
 
   final Widget title;
   final double leftPadding;
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: EdgeInsets.only(left: 14.0 + leftPadding, bottom: 8.0),
+      padding: EdgeInsets.only(left: 16.0 + leftPadding, bottom: 10.0),
       child: DefaultTextStyle(
-        style: Theme.of(context).textTheme.titleMedium!.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColors.of(context).text.withValues(alpha: 0.65)),
+        style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              fontWeight: FontWeight.w800,
+              fontSize: 13.5,
+              letterSpacing: 0.2,
+              color: colorScheme.primary,
+            ),
         child: title,
       ),
     );

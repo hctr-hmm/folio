@@ -52,32 +52,29 @@ class _FilterBarState extends State<FilterBar> {
       controller: widget.controller,
       isScrollable: widget.scrollable,
       physics: const BouncingScrollPhysics(),
-      // label
-      labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
-            fontWeight: FontWeight.w600,
-            fontSize: 15.0,
+      // M3 Expressive kapszula fülstílus
+      labelStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
+            fontWeight: FontWeight.w700,
+            fontSize: 14.0,
           ),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-      labelColor:
-          widget.pillStyle ? colorScheme.secondary : colorScheme.primary,
-      unselectedLabelColor: AppColors.of(context).text.withValues(alpha: 0.55),
-      // indicator
-      indicatorColor: colorScheme.primary,
-      indicatorSize: widget.pillStyle
-          ? TabBarIndicatorSize.tab
-          : TabBarIndicatorSize.label,
-      indicator: widget.pillStyle
-          ? BoxDecoration(
-              color: colorScheme.secondary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14.0),
-            )
-          : null,
-      indicatorPadding: widget.pillStyle
-          ? const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0)
-          : EdgeInsets.zero,
-      // underline (bottom border)
+      unselectedLabelStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize: 14.0,
+          ),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      labelColor: colorScheme.onSecondaryContainer,
+      unselectedLabelColor: colorScheme.onSurfaceVariant,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicator: BoxDecoration(
+        color: colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(999.0),
+      ),
+      indicatorPadding:
+          const EdgeInsets.symmetric(horizontal: 2.0, vertical: 6.0),
       dividerColor: Colors.transparent,
-      overlayColor: WidgetStateProperty.all(const Color(0x00000000)),
+      splashBorderRadius: BorderRadius.circular(999.0),
+      overlayColor: WidgetStateProperty.all(
+          colorScheme.secondaryContainer.withValues(alpha: 0.3)),
       // tabs
       padding: EdgeInsets.zero,
       tabs: widget.censored

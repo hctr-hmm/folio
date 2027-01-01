@@ -1,5 +1,5 @@
 import 'package:folio/models/settings.dart';
-import 'package:folio/theme/colors/colors.dart';
+import 'package:folio/theme/expressive.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -32,22 +32,23 @@ class Panel extends StatelessWidget {
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24.0),
+              borderRadius: BorderRadius.circular(M3Expressive.radiusExtraLarge),
               color: isTransparent
                   ? Colors.transparent
-                  : Theme.of(context).colorScheme.surface,
+                  : Theme.of(context).colorScheme.surfaceContainerLow,
               boxShadow: [
                 if ((hasShadow && !isTransparent) &&
                     Provider.of<SettingsProvider>(context, listen: false)
                         .shadowEffect)
                   BoxShadow(
-                    offset: const Offset(0, 21),
-                    blurRadius: 23.0,
-                    color: Theme.of(context).shadowColor,
+                    offset: const Offset(0, 10),
+                    blurRadius: 20.0,
+                    color: Theme.of(context).shadowColor.withValues(alpha: 0.25),
                   )
               ],
             ),
-            padding: padding ?? const EdgeInsets.all(8.0),
+            clipBehavior: isTransparent ? Clip.none : Clip.antiAlias,
+            padding: padding ?? const EdgeInsets.all(10.0),
             child: child,
           ),
       ],
@@ -62,13 +63,16 @@ class PanelTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(left: 14.0, top: 4.0, bottom: 8.0),
+      padding: const EdgeInsets.only(left: 16.0, top: 6.0, bottom: 10.0),
       child: DefaultTextStyle(
-        style: Theme.of(context).textTheme.titleMedium!.copyWith(
-            fontWeight: FontWeight.w700,
-            fontSize: 15.0,
-            color: AppColors.of(context).text.withValues(alpha: 0.75)),
+        style: Theme.of(context).textTheme.titleSmall!.copyWith(
+              fontWeight: FontWeight.w800,
+              fontSize: 13.5,
+              letterSpacing: 0.2,
+              color: colorScheme.primary,
+            ),
         child: title,
       ),
     );
@@ -87,8 +91,9 @@ class PanelHeader extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(24.0), topRight: Radius.circular(24.0)),
-        color: Theme.of(context).colorScheme.surface,
+            topLeft: Radius.circular(M3Expressive.radiusExtraLarge),
+            topRight: Radius.circular(M3Expressive.radiusExtraLarge)),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         boxShadow: [
           if (Provider.of<SettingsProvider>(context, listen: false)
               .shadowEffect)
@@ -114,7 +119,7 @@ class PanelBody extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         boxShadow: [
           if (Provider.of<SettingsProvider>(context, listen: false)
               .shadowEffect)
@@ -143,9 +148,9 @@ class PanelFooter extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.only(
-            bottomLeft: Radius.circular(24.0),
-            bottomRight: Radius.circular(24.0)),
-        color: Theme.of(context).colorScheme.surface,
+            bottomLeft: Radius.circular(M3Expressive.radiusExtraLarge),
+            bottomRight: Radius.circular(M3Expressive.radiusExtraLarge)),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         boxShadow: [
           if (Provider.of<SettingsProvider>(context, listen: false)
               .shadowEffect)

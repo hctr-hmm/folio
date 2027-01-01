@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio/theme/expressive.dart';
 
 class NavItem {
   final String title;
@@ -35,31 +36,38 @@ class NavbarItem extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
+            duration: M3Expressive.mediumDuration,
+            curve: M3Expressive.spatialCurve,
             padding: active
-                ? const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0)
-                : const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                ? const EdgeInsets.symmetric(horizontal: 20.0, vertical: 6.0)
+                : const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
             decoration: BoxDecoration(
-              color: active ? colorScheme.secondaryContainer : Colors.transparent,
-              borderRadius: BorderRadius.circular(50.0),
+              color:
+                  active ? colorScheme.secondaryContainer : Colors.transparent,
+              borderRadius: BorderRadius.circular(M3Expressive.radiusPill),
             ),
-            child: IconTheme(
-              data: IconThemeData(
-                color: active ? activeColor : inactiveColor,
-                size: 24.0,
+            child: AnimatedScale(
+              scale: active ? 1.06 : 1.0,
+              duration: M3Expressive.fastDuration,
+              curve: M3Expressive.spatialCurve,
+              child: IconTheme(
+                data: IconThemeData(
+                  color: active ? activeColor : inactiveColor,
+                  size: 23.0,
+                ),
+                child: active ? item.activeIcon : item.icon,
               ),
-              child: active ? item.activeIcon : item.icon,
             ),
           ),
-          const SizedBox(height: 4.0),
+          const SizedBox(height: 3.0),
           AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
+            duration: M3Expressive.fastDuration,
+            curve: M3Expressive.emphasizedCurve,
             style: TextStyle(
               fontSize: 11.0,
-              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              color: active ? activeColor : inactiveColor,
+              fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+              letterSpacing: active ? 0.1 : 0.0,
+              color: active ? colorScheme.onSurface : inactiveColor,
             ),
             child: Text(
               item.title,
